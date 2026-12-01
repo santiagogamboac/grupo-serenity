@@ -206,6 +206,12 @@ export interface AlojamientoPublico {
   recargoHuespedExtra: number;
   tarifaAseo: number;
   estanciaMinima: number;
+  /** 0 = sin dato (no se muestra). */
+  habitaciones: number;
+  camas: number;
+  banos: number;
+  /** Claves de `lib/amenidades.ts`. */
+  amenidades: string[];
   /** Galería (sin la portada `imagen`), en orden. */
   imagenes: ImagenAlojamiento[];
 }

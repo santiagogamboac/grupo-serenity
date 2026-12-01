@@ -506,10 +506,13 @@ seccion('Reserva directa (alojamientos, reservas y pagos con Wompi)')
   const datosAloj = {
     nombre: 'Cabaña smoke', descripcion: 'Con vista al lago.', imagenMediaId: mediaA.id, capacidad: 4, huespedesIncluidos: 2,
     precioNoche: 300000, recargoHuespedExtra: 50000, tarifaAseo: 80000, estanciaMinima: 2, anuncioId: null, publicado: true,
+    habitaciones: 2, camas: 3, banos: 1, amenidades: ['piscina', 'wifi'],
   }
 
   ok('alojamientos sin token → 401', (await api('GET', baseAloj, { auth: false })).status === 401)
   ok('incluidos > capacidad → 400', (await api('POST', baseAloj, { body: { ...datosAloj, huespedesIncluidos: 6 } })).status === 400)
+  ok('amenidad fuera del catálogo → 400', (await api('POST', baseAloj, { body: { ...datosAloj, amenidades: ['helipuerto'] } })).status === 400)
+  ok('amenidad repetida → 400', (await api('POST', baseAloj, { body: { ...datosAloj, amenidades: ['wifi', 'wifi'] } })).status === 400)
   ok('precio 0 → 400', (await api('POST', baseAloj, { body: { ...datosAloj, precioNoche: 0 } })).status === 400)
   ok('imagen inexistente → 400', (await api('POST', baseAloj, { body: { ...datosAloj, imagenMediaId: 999999 } })).status === 400)
   ok('anuncio inexistente o de otro proyecto → 400', (await api('POST', baseAloj, { body: { ...datosAloj, anuncioId: 999999 } })).status === 400)
@@ -517,6 +520,7 @@ seccion('Reserva directa (alojamientos, reservas y pagos con Wompi)')
   const ca = await api('POST', baseAloj, { body: datosAloj })
   ok('crear alojamiento → 201 con imagen y enlace iCal', ca.status === 201 && ca.json?.imagen?.url && /\/api\/public\/ical\/[0-9a-f]{48}\.ics$/.test(ca.json.urlIcal), ca.texto)
   const aloj = ca.json
+  ok('la ficha se guarda (habitaciones, camas, baños, amenidades)', aloj?.habitaciones === 2 && aloj?.camas === 3 && aloj?.banos === 1 && aloj?.amenidades?.join() === 'piscina,wifi', ca.texto)
   ok('la imagen del alojamiento queda en uso (borrar → 409)', (await api('DELETE', `/api/admin/media/${mediaA.id}`)).status === 409)
 
   // Galería del alojamiento (página /alojamientos/:id). Se vacía al final del bloque para no bloquear la limpieza de medios.
@@ -553,6 +557,7 @@ seccion('Reserva directa (alojamientos, reservas y pagos con Wompi)')
   const PAGO = home.reservaDirecta?.pagoEnLinea === true
   const pub = home.reservaDirecta?.alojamientos?.find((a) => a.id === aloj.id)
   ok('la landing incluye el alojamiento publicado', !!pub && pub.proyectoId === pr.id && pub.precioNoche === 300000)
+  ok('la landing expone la ficha del alojamiento', pub.habitaciones === 2 && pub.banos === 1 && pub.amenidades?.join() === 'piscina,wifi')
   ok('la landing no expone el token iCal', !JSON.stringify(home.reservaDirecta).includes('token') && !JSON.stringify(home).includes(aloj.urlIcal.split('/').pop()))
   console.log(`    (pago en línea ${PAGO ? 'ACTIVO' : 'apagado'} en este entorno)`)
 

@@ -19,7 +19,8 @@ public sealed record AlojamientoImagenPublicaDto(long Id, string Url, string Tex
 public sealed record AlojamientoPublicoDto(
     long Id, long ProyectoId, string Nombre, string Descripcion, MediaDto? Imagen, int Capacidad, int HuespedesIncluidos,
     long PrecioNoche, long RecargoHuespedExtra, long TarifaAseo, int EstanciaMinima,
-    IReadOnlyList<AlojamientoImagenPublicaDto> Imagenes);
+    IReadOnlyList<AlojamientoImagenPublicaDto> Imagenes,
+    int Habitaciones, int Camas, int Banos, IReadOnlyList<string> Amenidades);
 
 /// <summary>Lo que la landing necesita para ofrecer la reserva en línea.</summary>
 public sealed record ReservaDirectaDto(bool PagoEnLinea, IReadOnlyList<AlojamientoPublicoDto> Alojamientos);

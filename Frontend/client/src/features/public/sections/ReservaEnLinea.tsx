@@ -83,6 +83,12 @@ export function ReservaEnLinea({
   const [llegada, setLlegada] = useState<string | null>(null);
   const [salida, setSalida] = useState<string | null>(null);
   const [huespedes, setHuespedes] = useState(2);
+  // Fechas pedidas desde la barra del hero cuando el destino tiene varios
+  // alojamientos: se aplican en cuanto el usuario elige uno.
+  const [fechasPedidas, setFechasPedidas] = useState<{
+    llegada: string;
+    salida: string;
+  } | null>(null);
   const [, navegar] = useLocation();
 
   const elegirDestino = (id: number) => {
@@ -91,18 +97,33 @@ export function ReservaEnLinea({
     setAlojamientoId(deEse.length === 1 ? deEse[0].id : null);
     setLlegada(null);
     setSalida(null);
+    setFechasPedidas(null);
   };
 
   // Botón "Ver alojamientos" de un destino: lo preselecciona (si tiene alojamientos publicados).
   useEffect(() => {
-    if (pedido && destinos.some(p => p.id === pedido.proyectoId))
-      elegirDestino(pedido.proyectoId);
+    if (!pedido || !destinos.some(p => p.id === pedido.proyectoId)) return;
+    elegirDestino(pedido.proyectoId); // limpia fechas y alojamiento
+    const deEse = alojamientos.filter(a => a.proyectoId === pedido.proyectoId);
+    const unico = deEse.length === 1 ? deEse[0] : null;
+    const { llegada: l, salida: s, huespedes: h } = pedido;
+    if (h) setHuespedes(unico ? Math.min(h, unico.capacidad) : h);
+    if (l && s) {
+      if (unico) {
+        setLlegada(l);
+        setSalida(s);
+      } else {
+        setFechasPedidas({ llegada: l, salida: s });
+      }
+    }
   }, [pedido]);
 
   const elegirAlojamiento = (a: AlojamientoPublico) => {
     setAlojamientoId(a.id);
-    setLlegada(null);
-    setSalida(null);
+    // Si no hay fechas pedidas, cambiar de alojamiento reinicia el calendario.
+    setLlegada(fechasPedidas?.llegada ?? null);
+    setSalida(fechasPedidas?.salida ?? null);
+    setFechasPedidas(null);
     setHuespedes(h => Math.min(h, a.capacidad));
   };
 
@@ -270,6 +291,8 @@ export function ReservaEnLinea({
             </p>
           ) : (
             <CalendarioReserva
+              // Cada pedido de la barra remonta el calendario para abrirlo en el mes de la llegada pedida.
+              key={pedido?.n ?? 0}
               ocupado={disponibilidad.data.ocupado}
               estanciaMinima={aloj.estanciaMinima}
               llegada={llegada}
@@ -287,6 +310,7 @@ export function ReservaEnLinea({
               <select
                 value={huespedes}
                 onChange={e => setHuespedes(Number(e.target.value))}
+                aria-describedby="reserva-huespedes-ayuda"
               >
                 {Array.from({ length: aloj.capacidad }, (_, i) => i + 1).map(
                   n => (
@@ -296,6 +320,9 @@ export function ReservaEnLinea({
                   )
                 )}
               </select>
+              <span className="reserva-ayuda" id="reserva-huespedes-ayuda">
+                {T.huespedesAyuda}
+              </span>
             </label>
             {llegada && salida && (
               <div className="reserva-noches" aria-live="polite">
@@ -369,10 +396,14 @@ export function ReservaEnLinea({
             <input
               autoComplete="name"
               placeholder={TEXTOS.form.nombrePlaceholder}
+              aria-invalid={!!errors.nombre}
+              aria-describedby={errors.nombre ? "reserva-error-nombre" : undefined}
               {...register("nombre")}
             />
             {errors.nombre && (
-              <em className="field-error">{errors.nombre.message}</em>
+              <em className="field-error" id="reserva-error-nombre">
+                {errors.nombre.message}
+              </em>
             )}
           </label>
           <div className="form-row">
@@ -382,10 +413,16 @@ export function ReservaEnLinea({
                 type="email"
                 autoComplete="email"
                 placeholder={T.correoPlaceholder}
+                aria-invalid={!!errors.correo}
+                aria-describedby={
+                  errors.correo ? "reserva-error-correo" : undefined
+                }
                 {...register("correo")}
               />
               {errors.correo && (
-                <em className="field-error">{errors.correo.message}</em>
+                <em className="field-error" id="reserva-error-correo">
+                  {errors.correo.message}
+                </em>
               )}
             </label>
             <label>
@@ -394,10 +431,16 @@ export function ReservaEnLinea({
                 type="tel"
                 autoComplete="tel"
                 placeholder={T.telefonoPlaceholder}
+                aria-invalid={!!errors.telefono}
+                aria-describedby={
+                  errors.telefono ? "reserva-error-telefono" : undefined
+                }
                 {...register("telefono")}
               />
               {errors.telefono && (
-                <em className="field-error">{errors.telefono.message}</em>
+                <em className="field-error" id="reserva-error-telefono">
+                  {errors.telefono.message}
+                </em>
               )}
             </label>
           </div>
@@ -409,11 +452,20 @@ export function ReservaEnLinea({
             <p className="reserva-condiciones">{seccion.condiciones}</p>
           )}
           <label className="reserva-acepto">
-            <input type="checkbox" {...register("acepto")} />
+            <input
+              type="checkbox"
+              aria-invalid={!!errors.acepto}
+              aria-describedby={
+                errors.acepto ? "reserva-error-acepto" : undefined
+              }
+              {...register("acepto")}
+            />
             <span>{T.acepto}</span>
           </label>
           {errors.acepto && (
-            <em className="field-error">{errors.acepto.message}</em>
+            <em className="field-error" id="reserva-error-acepto">
+              {errors.acepto.message}
+            </em>
           )}
         </fieldset>
       )}

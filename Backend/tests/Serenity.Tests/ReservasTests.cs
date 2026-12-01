@@ -234,3 +234,47 @@ public class FormatoColombiaTests
         public override DateTimeOffset GetUtcNow() => ahora;
     }
 }
+
+public class AlojamientoFichaTests
+{
+    private readonly AlojamientoInputValidator _v = new();
+
+    private static AlojamientoInput Valido() => new()
+    {
+        Nombre = "Cabaña", Capacidad = 4, HuespedesIncluidos = 2, PrecioNoche = 300_000, EstanciaMinima = 1,
+        Habitaciones = 2, Camas = 3, Banos = 1, Amenidades = ["piscina", "wifi"]
+    };
+
+    [Fact]
+    public void Ficha_valida_pasa_y_sin_dato_tambien()
+    {
+        Assert.True(_v.Validate(Valido()).IsValid);
+        Assert.True(_v.Validate(Valido() with { Habitaciones = 0, Camas = 0, Banos = 0, Amenidades = null }).IsValid);
+    }
+
+    [Theory]
+    [InlineData(-1, 0, 0)]
+    [InlineData(31, 0, 0)]
+    [InlineData(0, -1, 0)]
+    [InlineData(0, 61, 0)]
+    [InlineData(0, 0, -1)]
+    [InlineData(0, 0, 31)]
+    public void Conteos_fuera_de_rango_fallan(int habitaciones, int camas, int banos)
+        => Assert.False(_v.Validate(Valido() with { Habitaciones = habitaciones, Camas = camas, Banos = banos }).IsValid);
+
+    [Fact]
+    public void Amenidad_fuera_del_catalogo_o_repetida_falla()
+    {
+        Assert.False(_v.Validate(Valido() with { Amenidades = ["helipuerto"] }).IsValid);
+        Assert.False(_v.Validate(Valido() with { Amenidades = ["wifi", "wifi"] }).IsValid);
+    }
+
+    [Fact]
+    public void ADatos_copia_la_ficha()
+    {
+        var d = Valido().ADatos();
+        Assert.Equal(2, d.Habitaciones);
+        Assert.Equal(["piscina", "wifi"], d.Amenidades);
+        Assert.Empty((Valido() with { Amenidades = null }).ADatos().Amenidades);
+    }
+}

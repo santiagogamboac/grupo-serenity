@@ -7,6 +7,7 @@ import {
   rangoLibre,
   salidaMaxima,
   sumarDias,
+  validarBusqueda,
 } from "./reservas";
 
 const ocupado = [
@@ -45,5 +46,20 @@ describe("ocupación", () => {
     expect(rangoLibre(ocupado, "2027-06-05", "2027-06-08")).toBe(true);
     expect(rangoLibre(ocupado, "2027-06-05", "2027-06-09")).toBe(false);
     expect(rangoLibre(ocupado, "2027-06-14", "2027-06-21")).toBe(false);
+  });
+});
+
+describe("validarBusqueda", () => {
+  const hoy = "2027-06-01";
+  it("acepta sin fechas y con fechas válidas", () => {
+    expect(validarBusqueda("", "", hoy)).toBeNull();
+    expect(validarBusqueda("2027-06-01", "2027-06-02", hoy)).toBeNull();
+  });
+  it("rechaza fechas incompletas, pasadas o invertidas", () => {
+    expect(validarBusqueda("2027-06-05", "", hoy)).toBe("incompleta");
+    expect(validarBusqueda("", "2027-06-05", hoy)).toBe("incompleta");
+    expect(validarBusqueda("2027-05-31", "2027-06-02", hoy)).toBe("llegada");
+    expect(validarBusqueda("2027-06-05", "2027-06-05", hoy)).toBe("salida");
+    expect(validarBusqueda("2027-06-05", "2027-06-04", hoy)).toBe("salida");
   });
 });

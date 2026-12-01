@@ -13,6 +13,10 @@ public sealed class AlojamientoDatos
     public int EstanciaMinima { get; init; }
     public long? AnuncioId { get; init; }
     public bool Publicado { get; init; }
+    public int Habitaciones { get; init; }
+    public int Camas { get; init; }
+    public int Banos { get; init; }
+    public string[] Amenidades { get; init; } = [];
 }
 
 public sealed class AlojamientoRegistro
@@ -32,6 +36,10 @@ public sealed class AlojamientoRegistro
     public string TokenIcal { get; init; } = default!;
     public int Orden { get; init; }
     public bool Publicado { get; init; }
+    public int Habitaciones { get; init; }
+    public int Camas { get; init; }
+    public int Banos { get; init; }
+    public string[] Amenidades { get; init; } = [];
 }
 
 public sealed class AlojamientoImagenRegistro

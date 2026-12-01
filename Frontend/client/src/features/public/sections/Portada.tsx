@@ -30,6 +30,7 @@ export function Portada({
   valores,
   eslogan,
   cabecera,
+  barra,
 }: {
   hero: HeroContenido;
   resenas: ResenasContenido;
@@ -38,6 +39,8 @@ export function Portada({
   valores: ValorPublico[];
   eslogan: string;
   cabecera: ReactNode;
+  /** Barra de búsqueda de reserva (opcional), bajo la foto y el texto. */
+  barra?: ReactNode;
 }) {
   const sello = [hero.selloLinea1, hero.selloCentral].filter(Boolean).join(" ");
   const estrellas = Math.round(Number.parseFloat(resenas.calificacion.replace(",", ".")) || 5);
@@ -46,14 +49,7 @@ export function Portada({
 
   return (
     <section className="hero" id="inicio">
-      <svg className="hero-anillos" aria-hidden="true" viewBox="0 0 800 800" fill="none">
-        <circle cx="400" cy="400" r="398" stroke="rgba(240,207,154,0.22)" />
-        <circle cx="400" cy="400" r="320" stroke="rgba(240,207,154,0.16)" />
-        <circle cx="400" cy="400" r="242" stroke="rgba(240,207,154,0.12)" />
-        <circle cx="400" cy="2" r="5" fill="#f0cf9a" />
-      </svg>
       <div className="hero-halo" aria-hidden="true" />
-      <div className="hero-brillo" aria-hidden="true" />
       {cabecera}
 
       <div className="hero-row">
@@ -113,14 +109,12 @@ export function Portada({
         </div>
 
         <figure className="hero-figura">
-          <div className="hero-figura__marco" aria-hidden="true" />
-          <div className="hero-figura__puntos" aria-hidden="true" />
           <div className="hero-figura__foto">
             {hero.imagenPrincipal && (
               <img src={hero.imagenPrincipal.url} alt={hero.imagenPrincipalAlt} fetchPriority="high" />
             )}
           </div>
-          {(sello || hero.selloLinea3) && (
+          {sello || hero.selloLinea3 ? (
             <div className="hero-chip">
               <i aria-hidden="true">
                 <Sparkles size={20} strokeWidth={1.8} />
@@ -130,19 +124,22 @@ export function Portada({
                 {hero.selloLinea3 && <em>{hero.selloLinea3}</em>}
               </span>
             </div>
-          )}
-          {proyectos.length > 0 && (
-            <div className="hero-chip hero-chip--destinos">
-              <i aria-hidden="true">
-                <MapPin size={15} />
-              </i>
-              <strong>
-                {pad2(proyectos.length)} {hero.notaDestinos}
-              </strong>
-            </div>
+          ) : (
+            proyectos.length > 0 && (
+              <div className="hero-chip hero-chip--destinos">
+                <i aria-hidden="true">
+                  <MapPin size={15} />
+                </i>
+                <strong>
+                  {pad2(proyectos.length)} {hero.notaDestinos}
+                </strong>
+              </div>
+            )
           )}
         </figure>
       </div>
+
+      {barra && <div className="hero-barra">{barra}</div>}
 
       {cinta.length > 0 && (
         <div className="hero-cinta" aria-hidden="true">

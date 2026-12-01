@@ -14,6 +14,16 @@ public static class Catalogos
         "compass", "leaf", "heart", "star", "home", "users", "bird", "coffee"
     ];
 
+    /// <summary>
+    /// Amenidades de un alojamiento (lista cerrada, pensada para familias). El frontend tiene el mapa
+    /// clave → etiqueta/ícono en <c>Frontend/client/src/lib/amenidades.ts</c>: mantener sincronizados.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Amenidades =
+    [
+        "piscina", "cocina", "parqueadero", "wifi", "aire_acondicionado", "cuna", "mascotas", "bbq",
+        "tv", "lavadora", "agua_caliente", "zona_juegos", "vista", "jacuzzi"
+    ];
+
     public static readonly IReadOnlyList<string> VariantesValor = ["normal", "alta", "ancha"];
 }
 

@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
 import { useParams } from "wouter";
-import { ArrowLeft, BedDouble, CalendarRange, MessageCircle, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, Bath, BedDouble, BedSingle, CalendarRange, DoorOpen, MessageCircle, Sparkles, Users } from "lucide-react";
+import { amenidadesConocidas } from "@/lib/amenidades";
 import { plainRich } from "@/lib/rich";
 import { formatoPesos } from "@/lib/reservas";
+import { enlaceWhatsapp } from "@/lib/whatsapp";
 import { TEXTOS } from "@/features/public/textos";
 import { useAparecer } from "@/features/public/useAparecer";
 import { useHome } from "@/features/public/useHome";
@@ -78,6 +80,7 @@ export default function AlojamientoPage() {
   }
 
   const parrafos = aloj.descripcion.split(/\n+/).filter(p => p.trim());
+  const amenidades = amenidadesConocidas(aloj.amenidades ?? []);
 
   return (
     <main className="site-shell site-shell--glass detalle-page" ref={raiz}>
@@ -96,7 +99,7 @@ export default function AlojamientoPage() {
           {c.reservas.whatsappUrl ? (
             <a
               className="icon-glass"
-              href={c.reservas.whatsappUrl}
+              href={enlaceWhatsapp(c.reservas.whatsappUrl, TEXTOS.whatsappMensajeAlojamiento(aloj.nombre, proyecto.nombre))}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={TEXTOS.whatsapp}
@@ -118,6 +121,21 @@ export default function AlojamientoPage() {
               <li>
                 <Users size={18} aria-hidden="true" /> {T.capacidad(aloj.capacidad)}
               </li>
+              {aloj.habitaciones > 0 && (
+                <li>
+                  <DoorOpen size={18} aria-hidden="true" /> {T.habitaciones(aloj.habitaciones)}
+                </li>
+              )}
+              {aloj.camas > 0 && (
+                <li>
+                  <BedSingle size={18} aria-hidden="true" /> {T.camas(aloj.camas)}
+                </li>
+              )}
+              {aloj.banos > 0 && (
+                <li>
+                  <Bath size={18} aria-hidden="true" /> {T.banos(aloj.banos)}
+                </li>
+              )}
               <li>
                 <BedDouble size={18} aria-hidden="true" /> {T.incluidos(aloj.huespedesIncluidos)}
               </li>
@@ -136,6 +154,19 @@ export default function AlojamientoPage() {
                 <span>{T.extra(formatoPesos(aloj.recargoHuespedExtra))}</span>
               )}
             </p>
+
+            {amenidades.length > 0 && (
+              <div className="detalle-amenidades">
+                <h2>{T.ofrece}</h2>
+                <ul className="detalle-amenidades__lista">
+                  {amenidades.map(({ clave, etiqueta, icono: Icono }) => (
+                    <li key={clave}>
+                      <Icono size={18} aria-hidden="true" /> {etiqueta}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {parrafos.length > 0 && (
               <div className="detalle-descripcion">

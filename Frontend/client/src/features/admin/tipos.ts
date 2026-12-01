@@ -149,6 +149,12 @@ export interface AlojamientoInput {
   estanciaMinima: number;
   anuncioId: number | null;
   publicado: boolean;
+  /** 0 = sin dato. */
+  habitaciones: number;
+  camas: number;
+  banos: number;
+  /** Claves de `lib/amenidades.ts`. */
+  amenidades: string[];
 }
 
 export interface TarifaInput {

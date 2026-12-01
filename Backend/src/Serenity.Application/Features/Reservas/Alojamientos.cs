@@ -5,6 +5,7 @@ using Serenity.Application.Common;
 using Serenity.Application.Features.Media;
 using Serenity.Application.Interfaces;
 using Serenity.Application.Models;
+using Serenity.Domain;
 
 namespace Serenity.Application.Features.Reservas;
 
@@ -18,7 +19,8 @@ public sealed record AlojamientoAdminDto(
     long Id, long ProyectoId, string Nombre, string Descripcion, long? ImagenMediaId, MediaDto? Imagen,
     int Capacidad, int HuespedesIncluidos, long PrecioNoche, long RecargoHuespedExtra, long TarifaAseo,
     int EstanciaMinima, long? AnuncioId, bool Publicado, int Orden, string UrlIcal, IReadOnlyList<TarifaDto> Tarifas,
-    IReadOnlyList<AlojamientoImagenDto> Imagenes);
+    IReadOnlyList<AlojamientoImagenDto> Imagenes,
+    int Habitaciones, int Camas, int Banos, IReadOnlyList<string> Amenidades);
 
 /// <summary>Arma los DTO de alojamientos con su imagen y sus temporadas (una consulta por tipo de dato).</summary>
 public sealed class AlojamientoEnsamblador(
@@ -41,7 +43,7 @@ public sealed class AlojamientoEnsamblador(
             a.Capacidad, a.HuespedesIncluidos, a.PrecioNoche, a.RecargoHuespedExtra, a.TarifaAseo, a.EstanciaMinima,
             a.AnuncioId, a.Publicado, a.Orden, UrlIcal(a.TokenIcal),
             tarifas[a.Id].Select(t => new TarifaDto(t.Id, t.Nombre, t.Desde, t.Hasta, t.PrecioNoche)).ToList(),
-            galeria[a.Id].ToList())).ToList();
+            galeria[a.Id].ToList(), a.Habitaciones, a.Camas, a.Banos, a.Amenidades)).ToList();
     }
 
     public async Task<AlojamientoAdminDto?> EnsamblarUnoAsync(long id, CancellationToken ct)
@@ -81,6 +83,10 @@ public sealed record AlojamientoInput
     public int EstanciaMinima { get; init; } = 1;
     public long? AnuncioId { get; init; }
     public bool Publicado { get; init; } = true;
+    public int Habitaciones { get; init; }
+    public int Camas { get; init; }
+    public int Banos { get; init; }
+    public IReadOnlyList<string>? Amenidades { get; init; }
 
     internal AlojamientoDatos ADatos() => new()
     {
@@ -94,7 +100,11 @@ public sealed record AlojamientoInput
         TarifaAseo = TarifaAseo,
         EstanciaMinima = EstanciaMinima,
         AnuncioId = AnuncioId,
-        Publicado = Publicado
+        Publicado = Publicado,
+        Habitaciones = Habitaciones,
+        Camas = Camas,
+        Banos = Banos,
+        Amenidades = (Amenidades ?? []).ToArray()
     };
 }
 
@@ -114,6 +124,13 @@ public sealed class AlojamientoInputValidator : AbstractValidator<AlojamientoInp
         RuleFor(x => x.RecargoHuespedExtra).InclusiveBetween(0, MaxPesos);
         RuleFor(x => x.TarifaAseo).InclusiveBetween(0, MaxPesos);
         RuleFor(x => x.EstanciaMinima).InclusiveBetween(1, Cotizador.MaxNoches);
+        RuleFor(x => x.Habitaciones).InclusiveBetween(0, 30);
+        RuleFor(x => x.Camas).InclusiveBetween(0, 60);
+        RuleFor(x => x.Banos).InclusiveBetween(0, 30);
+        RuleFor(x => x.Amenidades).Must(a => a is null || a.All(Catalogos.Amenidades.Contains))
+            .WithMessage("Amenidad no válida. Usa claves del catálogo.");
+        RuleFor(x => x.Amenidades).Must(a => a is null || a.Distinct().Count() == a.Count)
+            .WithMessage("Hay amenidades repetidas.");
     }
 }
 

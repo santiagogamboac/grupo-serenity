@@ -4,6 +4,8 @@ import { TEXTOS } from "@/features/public/textos";
 import { useAparecer } from "@/features/public/useAparecer";
 import { useHome } from "@/features/public/useHome";
 import { useScrollEffects } from "@/features/public/useScrollEffects";
+import { BarraInferiorHome } from "@/features/public/sections/BarraInferiorHome";
+import { BarraReserva, type BusquedaReserva } from "@/features/public/sections/BarraReserva";
 import { BarraAnuncio, ColibriScroll, Encabezado } from "@/features/public/sections/Cabecera";
 import { Galeria } from "@/features/public/sections/Galeria";
 import { Destinos } from "@/features/public/sections/Destinos";
@@ -20,6 +22,12 @@ export default function Home() {
   const raiz = useAparecer<HTMLElement>(Boolean(data));
   const [pedido, setPedido] = useState<PedidoDestino>(null);
   const reservables = useMemo(() => new Set(data?.reservaDirecta.alojamientos.map(a => a.proyectoId)), [data]);
+
+  const buscar = (b: BusquedaReserva) => {
+    setPedido(p => ({ ...b, n: (p?.n ?? 0) + 1 }));
+    // Sin `behavior`: usa el scroll-behavior del CSS, que se apaga con prefers-reduced-motion.
+    document.getElementById("reservas")?.scrollIntoView({ block: "start" });
+  };
 
   const titulo = data?.contenido.marca.tituloSitio;
   useEffect(() => {
@@ -66,6 +74,11 @@ export default function Home() {
           proyectos={proyectos}
           valores={valores}
           eslogan={c.footer.eslogan}
+          barra={
+            data.reservaDirecta.alojamientos.length > 0 ? (
+              <BarraReserva proyectos={proyectos} alojamientos={data.reservaDirecta.alojamientos} onBuscar={buscar} />
+            ) : undefined
+          }
           cabecera={
             <Encabezado
               marca={c.marca}
@@ -90,6 +103,7 @@ export default function Home() {
         <Reservas seccion={c.reservas} proyectos={proyectos} reservaDirecta={data.reservaDirecta} pedido={pedido} />
         <Pie marca={c.marca} footer={c.footer} />
       </div>
+      {c.navegacion.ctaTexto && <BarraInferiorHome texto={c.navegacion.ctaTexto} href={c.navegacion.ctaHref} />}
     </main>
   );
 }

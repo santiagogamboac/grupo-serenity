@@ -11,7 +11,8 @@ internal sealed class AlojamientoRepository(DbConnectionFactory db) : IAlojamien
 {
     private const string Columnas = """
         id, proyecto_id, nombre, descripcion, imagen_media_id, capacidad, huespedes_incluidos, precio_noche,
-        recargo_huesped_extra, tarifa_aseo, estancia_minima, anuncio_id, token_ical, orden, publicado
+        recargo_huesped_extra, tarifa_aseo, estancia_minima, anuncio_id, token_ical, orden, publicado,
+        habitaciones, camas, banos, amenidades
         """;
 
     public async Task<IReadOnlyList<AlojamientoRegistro>> ListarPorProyectoAsync(long proyectoId, bool soloPublicados, CancellationToken ct)
@@ -54,16 +55,19 @@ internal sealed class AlojamientoRepository(DbConnectionFactory db) : IAlojamien
         return await conn.ExecuteScalarAsync<long>(new CommandDefinition(
             """
             INSERT INTO alojamientos (proyecto_id, nombre, descripcion, imagen_media_id, capacidad, huespedes_incluidos, precio_noche,
-                                      recargo_huesped_extra, tarifa_aseo, estancia_minima, anuncio_id, token_ical, publicado, orden)
+                                      recargo_huesped_extra, tarifa_aseo, estancia_minima, anuncio_id, token_ical, publicado, orden,
+                                      habitaciones, camas, banos, amenidades)
             VALUES (@proyectoId, @Nombre, @Descripcion, @ImagenMediaId, @Capacidad, @HuespedesIncluidos, @PrecioNoche,
                     @RecargoHuespedExtra, @TarifaAseo, @EstanciaMinima, @AnuncioId, @tokenIcal, @Publicado,
-                    (SELECT COALESCE(MAX(orden), 0) + 1 FROM alojamientos WHERE proyecto_id = @proyectoId))
+                    (SELECT COALESCE(MAX(orden), 0) + 1 FROM alojamientos WHERE proyecto_id = @proyectoId),
+                    @Habitaciones, @Camas, @Banos, @Amenidades)
             RETURNING id
             """,
             new
             {
                 proyectoId, d.Nombre, d.Descripcion, d.ImagenMediaId, d.Capacidad, d.HuespedesIncluidos, d.PrecioNoche,
-                d.RecargoHuespedExtra, d.TarifaAseo, d.EstanciaMinima, d.AnuncioId, tokenIcal, d.Publicado
+                d.RecargoHuespedExtra, d.TarifaAseo, d.EstanciaMinima, d.AnuncioId, tokenIcal, d.Publicado,
+                d.Habitaciones, d.Camas, d.Banos, d.Amenidades
             }, cancellationToken: ct));
     }
 
@@ -76,13 +80,15 @@ internal sealed class AlojamientoRepository(DbConnectionFactory db) : IAlojamien
                SET nombre = @Nombre, descripcion = @Descripcion, imagen_media_id = @ImagenMediaId, capacidad = @Capacidad,
                    huespedes_incluidos = @HuespedesIncluidos, precio_noche = @PrecioNoche, recargo_huesped_extra = @RecargoHuespedExtra,
                    tarifa_aseo = @TarifaAseo, estancia_minima = @EstanciaMinima, anuncio_id = @AnuncioId, publicado = @Publicado,
+                   habitaciones = @Habitaciones, camas = @Camas, banos = @Banos, amenidades = @Amenidades,
                    actualizado_en = now()
              WHERE id = @id
             """,
             new
             {
                 id, d.Nombre, d.Descripcion, d.ImagenMediaId, d.Capacidad, d.HuespedesIncluidos, d.PrecioNoche,
-                d.RecargoHuespedExtra, d.TarifaAseo, d.EstanciaMinima, d.AnuncioId, d.Publicado
+                d.RecargoHuespedExtra, d.TarifaAseo, d.EstanciaMinima, d.AnuncioId, d.Publicado,
+                d.Habitaciones, d.Camas, d.Banos, d.Amenidades
             }, cancellationToken: ct)) > 0;
     }
 

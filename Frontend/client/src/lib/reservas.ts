@@ -63,3 +63,22 @@ export const formatoDia = (
     year: "numeric",
   }
 ) => deIso(iso).toLocaleDateString("es-CO", opciones);
+
+export type ErrorBusqueda = "llegada" | "salida" | "incompleta" | null;
+
+/**
+ * Valida las fechas de la barra de búsqueda. Ambas vacías es válido (solo se
+ * prellena el destino); si hay una, deben estar las dos, llegada >= hoy y
+ * salida > llegada.
+ */
+export const validarBusqueda = (
+  llegada: string,
+  salida: string,
+  hoy: string = hoyIso()
+): ErrorBusqueda => {
+  if (!llegada && !salida) return null;
+  if (!llegada || !salida) return "incompleta";
+  if (llegada < hoy) return "llegada";
+  if (salida <= llegada) return "salida";
+  return null;
+};

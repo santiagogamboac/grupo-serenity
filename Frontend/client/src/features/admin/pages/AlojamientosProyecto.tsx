@@ -11,10 +11,12 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { AMENIDADES } from "@/lib/amenidades";
 import { formatoDia, formatoPesos } from "@/lib/reservas";
 import {
   useActualizarAlojamiento,
@@ -64,6 +66,10 @@ const esquema = z
     estanciaMinima: z.coerce.number().int().min(1).max(60),
     anuncioId: z.string(),
     publicado: z.boolean(),
+    habitaciones: z.coerce.number().int().min(0, "No puede ser negativo.").max(30),
+    camas: z.coerce.number().int().min(0, "No puede ser negativo.").max(60),
+    banos: z.coerce.number().int().min(0, "No puede ser negativo.").max(30),
+    amenidades: z.array(z.string()),
   })
   .refine(d => d.huespedesIncluidos <= d.capacidad, {
     path: ["huespedesIncluidos"],
@@ -477,6 +483,7 @@ function FormularioAlojamiento({
     defaultValues: alojamiento
       ? {
           ...alojamiento,
+          amenidades: alojamiento.amenidades ?? [],
           anuncioId: alojamiento.anuncioId ? String(alojamiento.anuncioId) : "",
         }
       : {
@@ -490,6 +497,10 @@ function FormularioAlojamiento({
           estanciaMinima: 1,
           anuncioId: "",
           publicado: true,
+          habitaciones: 0,
+          camas: 0,
+          banos: 0,
+          amenidades: [],
         },
   });
 
@@ -622,6 +633,47 @@ function FormularioAlojamiento({
           />
         </Campo>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Campo
+          etiqueta="Habitaciones"
+          htmlFor="aloj-hab"
+          error={errors.habitaciones?.message}
+          ayuda="0 = no mostrar."
+        >
+          <Input id="aloj-hab" type="number" min={0} max={30} {...register("habitaciones")} />
+        </Campo>
+        <Campo etiqueta="Camas" htmlFor="aloj-camas" error={errors.camas?.message} ayuda="0 = no mostrar.">
+          <Input id="aloj-camas" type="number" min={0} max={60} {...register("camas")} />
+        </Campo>
+        <Campo etiqueta="Baños" htmlFor="aloj-banos" error={errors.banos?.message} ayuda="0 = no mostrar.">
+          <Input id="aloj-banos" type="number" min={0} max={30} {...register("banos")} />
+        </Campo>
+      </div>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">Amenidades</legend>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(AMENIDADES).map(([clave, { etiqueta, icono: Icono }]) => {
+            const marcadas = watch("amenidades") ?? [];
+            return (
+              <label key={clave} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={marcadas.includes(clave)}
+                  onCheckedChange={v =>
+                    setValue(
+                      "amenidades",
+                      v === true ? [...marcadas, clave] : marcadas.filter(k => k !== clave),
+                      { shouldDirty: true }
+                    )
+                  }
+                />
+                <Icono className="size-4 text-muted-foreground" aria-hidden="true" /> {etiqueta}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <Campo
         etiqueta="Anuncio de Airbnb vinculado (opcional)"

@@ -44,7 +44,10 @@ Respuesta con `Cache-Control: no-cache`.
   "reservaDirecta": { "pagoEnLinea": boolean,   // false = Wompi sin configurar (el equipo confirma a mano)
                       "alojamientos": [ { "id", "proyectoId", "nombre", "descripcion", "imagen": MediaDto|null,
                                           "capacidad", "huespedesIncluidos", "precioNoche", "recargoHuespedExtra",
-                                          "tarifaAseo", "estanciaMinima" } ] }
+                                          "tarifaAseo", "estanciaMinima",
+                                          "habitaciones", "camas", "banos",   // 0 = sin dato (no mostrar)
+                                          "amenidades": string[],             // claves de Catalogos.Amenidades
+                                          "imagenes": [ { "id", "url", "textoAlt" } ] } ] }
 }
 ```
 
@@ -93,7 +96,7 @@ Estados: `pendiente_pago` (retiene fechas hasta `expiraEn`) · `confirmada` · `
 | Reseñas | `GET/POST /api/admin/resenas` · `GET/PUT/DELETE /{id}` · `PUT /orden {ids}` |
 | Valores | `GET/POST /api/admin/valores` · `GET/PUT/DELETE /{id}` · `PUT /orden {ids}` |
 | Solicitudes | `GET /api/admin/solicitudes?estado=&q=&page=&pageSize=` → `PagedResult` · `GET /{id}` · `PUT /{id} {estado, notas}` · `DELETE /{id}` |
-| Alojamientos | `GET/POST /api/admin/proyectos/{proyectoId}/alojamientos` · `PUT/DELETE /api/admin/alojamientos/{id}` (body `{nombre, descripcion, imagenMediaId?, capacidad, huespedesIncluidos, precioNoche, recargoHuespedExtra, tarifaAseo, estanciaMinima, anuncioId?, publicado}`; respuesta con `imagen`, `orden`, `urlIcal`, `tarifas[]`) · `POST /api/admin/alojamientos/{id}/tarifas {nombre, desde, hasta, precioNoche}` · `DELETE /api/admin/tarifas/{id}` · `GET/POST /api/admin/alojamientos/{id}/bloqueos {desde, hasta, motivo?}` · `DELETE /api/admin/bloqueos/{id}` |
+| Alojamientos | `GET/POST /api/admin/proyectos/{proyectoId}/alojamientos` · `PUT/DELETE /api/admin/alojamientos/{id}` (body `{nombre, descripcion, imagenMediaId?, capacidad, huespedesIncluidos, precioNoche, recargoHuespedExtra, tarifaAseo, estanciaMinima, anuncioId?, publicado, habitaciones, camas, banos, amenidades[]}`; `habitaciones` 0-30, `camas` 0-60, `banos` 0-30 (0 = sin dato), `amenidades` = claves del catálogo (`GET /api/admin/catalogos` → `amenidades`), sin duplicados, 400 si alguna no existe; un PUT que omita estos campos los deja en 0/vacío; respuesta con `habitaciones, camas, banos, amenidades` además de `imagen`, `orden`, `urlIcal`, `tarifas[]`) · `POST /api/admin/alojamientos/{id}/tarifas {nombre, desde, hasta, precioNoche}` · `DELETE /api/admin/tarifas/{id}` · `GET/POST /api/admin/alojamientos/{id}/bloqueos {desde, hasta, motivo?}` · `DELETE /api/admin/bloqueos/{id}` |
 | Reservas | `GET /api/admin/reservas?estado=&q=&page=&pageSize=` → `PagedResult` · `GET /{id}` · `POST /{id}/confirmar` (pago manual) · `POST /{id}/cancelar {motivo, avisarHuesped}` · `PUT /{id}/notas {notas}` — todas devuelven la reserva con datos del huésped, del pago y `enlaceHuesped` |
 | Medios | `POST /api/admin/media` (multipart `archivo`, `≤10 MB`, jpeg/png/webp/gif) → `MediaDto` · `GET /api/admin/media?page=&pageSize=` · `DELETE /{id}` (409 si está en uso) |
 

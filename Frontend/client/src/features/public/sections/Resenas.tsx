@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
 import type { ResenaPublica, ResenasContenido } from "@/lib/types";
 import { TEXTOS } from "../textos";
-
-const INTERVALO_MS = 7000;
 
 function Estrellas({ cantidad, size }: { cantidad: number; size: number }) {
   return (
@@ -18,19 +16,9 @@ function Estrellas({ cantidad, size }: { cantidad: number; size: number }) {
 
 export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resenas: ResenaPublica[] }) {
   const [actual, setActual] = useState(0);
-  const [pausado, setPausado] = useState(false);
   const total = resenas.length;
   const indice = total > 0 ? Math.min(actual, total - 1) : 0;
   const mover = (paso: number) => setActual(i => (Math.min(i, total - 1) + paso + total) % total);
-
-  // Avance automático: se detiene con el puntero o el foco encima, con la pestaña oculta o si se pidió reducir movimiento.
-  useEffect(() => {
-    if (total < 2 || pausado || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) setActual(i => (Math.min(i, total - 1) + 1) % total);
-    }, INTERVALO_MS);
-    return () => window.clearInterval(id);
-  }, [total, pausado]);
 
   return (
     <section className="reviews-section section-pad" id="resenas">
@@ -65,16 +53,11 @@ export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resen
             role="region"
             aria-roledescription="carousel"
             aria-label={TEXTOS.resenasAria}
-            data-aparecer
-            onMouseEnter={() => setPausado(true)}
-            onMouseLeave={() => setPausado(false)}
-            onFocus={() => setPausado(true)}
-            onBlur={() => setPausado(false)}
-          >
+            data-aparecer>
             <span className="review-quote" aria-hidden="true">
               “
             </span>
-            <div className="review-stage" aria-live={pausado ? "polite" : "off"}>
+            <div className="review-stage" aria-live="polite">
               {resenas.map((r, i) => (
                 <article
                   key={r.id}

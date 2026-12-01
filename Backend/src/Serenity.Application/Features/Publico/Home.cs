@@ -61,7 +61,8 @@ public sealed class ObtenerHomeQueryHandler(
             new ReservaDirectaDto(wompi.Habilitado, alojamientosLista.Select(a => new AlojamientoPublicoDto(
                 a.Id, a.ProyectoId, a.Nombre, a.Descripcion, a.ImagenMediaId is { } m ? imagenes.GetValueOrDefault(m) : null,
                 a.Capacidad, a.HuespedesIncluidos, a.PrecioNoche, a.RecargoHuespedExtra, a.TarifaAseo, a.EstanciaMinima,
-                galerias[a.Id].Select(i => new AlojamientoImagenPublicaDto(i.Id, i.Url, i.TextoAlt)).ToList())).ToList()));
+                galerias[a.Id].Select(i => new AlojamientoImagenPublicaDto(i.Id, i.Url, i.TextoAlt)).ToList(),
+                a.Habitaciones, a.Camas, a.Banos, a.Amenidades)).ToList()));
     }
 }
 
@@ -76,6 +77,7 @@ public sealed class ObtenerDashboardQueryHandler(IDashboardRepository dashboard)
 
 public sealed record CatalogosDto(
     IReadOnlyList<string> Iconos,
+    IReadOnlyList<string> Amenidades,
     IReadOnlyList<string> VariantesValor,
     IReadOnlyList<string> EstadosSolicitud,
     IReadOnlyList<string> EstadosReserva,
@@ -87,5 +89,5 @@ public sealed class ObtenerCatalogosQueryHandler : IRequestHandler<ObtenerCatalo
 {
     public Task<CatalogosDto> Handle(ObtenerCatalogosQuery request, CancellationToken ct)
         => Task.FromResult(new CatalogosDto(
-            Catalogos.Iconos, Catalogos.VariantesValor, EstadosSolicitud.Todos, EstadosReserva.Todos, SeccionesRegistro.Claves.ToList()));
+            Catalogos.Iconos, Catalogos.Amenidades, Catalogos.VariantesValor, EstadosSolicitud.Todos, EstadosReserva.Todos, SeccionesRegistro.Claves.ToList()));
 }

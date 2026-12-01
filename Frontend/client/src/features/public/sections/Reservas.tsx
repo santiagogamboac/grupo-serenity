@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ArrowUpRight, Check, MessageCircle, Send } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
 import { mensajeDeError } from "@/lib/api";
+import { enlaceWhatsapp } from "@/lib/whatsapp";
 import type { ProyectoPublico, ReservaDirecta, ReservasContenido } from "@/lib/types";
 import { TEXTOS } from "../textos";
 import { useCrearSolicitud } from "../useHome";
@@ -36,7 +37,14 @@ type Valores = z.infer<typeof esquema>;
 const SIN_DESTINO = "ninguno";
 
 /** Destino pedido desde otra sección (botón de un destino). `n` cambia en cada pedido para re-aplicarlo. */
-export type PedidoDestino = { proyectoId: number; n: number } | null;
+export type PedidoDestino = {
+  proyectoId: number;
+  n: number;
+  /** Prellenado desde la barra del hero (yyyy-MM-dd). */
+  llegada?: string;
+  salida?: string;
+  huespedes?: number;
+} | null;
 
 interface Props {
   seccion: ReservasContenido;
@@ -49,6 +57,7 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
   const crear = useCrearSolicitud();
   const enLinea = reservaDirecta.alojamientos.length > 0;
   const [modo, setModo] = useState<"linea" | "consulta">("linea");
+  const [enviada, setEnviada] = useState(false);
 
   useEffect(() => {
     if (pedido) setModo("linea");
@@ -88,6 +97,7 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
       });
       toast.success(seccion.exitoTitulo, { description: seccion.exitoDescripcion });
       reset(valoresIniciales);
+      setEnviada(true);
     } catch (error) {
       toast.error(TEXTOS.form.errorEnvio, { description: mensajeDeError(error) });
     }
@@ -104,7 +114,7 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
           </h2>
           <p>{seccion.texto}</p>
           {seccion.whatsappUrl && (
-            <a className="whatsapp-link" href={seccion.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <a className="whatsapp-link" href={enlaceWhatsapp(seccion.whatsappUrl, TEXTOS.whatsappMensajeGenerico)} target="_blank" rel="noopener noreferrer">
               <span className="whatsapp-icon" aria-hidden="true">
                 <MessageCircle size={16} />
               </span>
@@ -152,55 +162,88 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
               <strong>{seccion.formSubtitulo}</strong>
             </div>
 
-            {/* Honeypot: invisible para personas, los bots suelen rellenarlo. */}
-            <div className="hp-field" aria-hidden="true">
-              <label>
-                No llenar
-                <input type="text" tabIndex={-1} autoComplete="off" {...register("sitioWeb")} />
-              </label>
+            <div className="consulta-exito" role="status">
+              {enviada && (
+                <>
+                  <Check size={28} aria-hidden="true" />
+                  <strong>{seccion.exitoTitulo}</strong>
+                  <p>{seccion.exitoDescripcion}</p>
+                  <button type="button" className="button consulta-exito__otra" onClick={() => setEnviada(false)}>
+                    {TEXTOS.form.enviarOtra}
+                  </button>
+                </>
+              )}
             </div>
 
-            <label>
-              {TEXTOS.form.nombre}
-              <input placeholder={TEXTOS.form.nombrePlaceholder} autoComplete="name" {...register("nombre")} />
-              {errors.nombre && <em className="field-error">{errors.nombre.message}</em>}
-            </label>
-            <label>
-              {TEXTOS.form.contacto}
-              <input placeholder={TEXTOS.form.contactoPlaceholder} autoComplete="email" {...register("contacto")} />
-              {errors.contacto && <em className="field-error">{errors.contacto.message}</em>}
-            </label>
-            <div className="form-row">
+            <div hidden={enviada}>
+              {/* Honeypot: invisible para personas, los bots suelen rellenarlo. */}
+              <div className="hp-field" aria-hidden="true">
+                <label>
+                  No llenar
+                  <input type="text" tabIndex={-1} autoComplete="off" {...register("sitioWeb")} />
+                </label>
+              </div>
+
               <label>
-                {TEXTOS.form.llegada}
-                <input type="date" min={hoyLocal()} {...register("fechaLlegada")} />
-                {errors.fechaLlegada && <em className="field-error">{errors.fechaLlegada.message}</em>}
+                {TEXTOS.form.nombre}
+                <input
+                  placeholder={TEXTOS.form.nombrePlaceholder}
+                  autoComplete="name"
+                  {...register("nombre")}
+                  aria-invalid={errors.nombre ? true : undefined}
+                  aria-describedby={errors.nombre ? "consulta-nombre-error" : undefined}
+                />
+                {errors.nombre && <em className="field-error" id="consulta-nombre-error">{errors.nombre.message}</em>}
               </label>
               <label>
-                {TEXTOS.form.huespedes}
-                <select {...register("huespedes")}>
-                  <option value="1">{TEXTOS.form.huesped(1)}</option>
-                  <option value="2">{TEXTOS.form.huesped(2)}</option>
-                  <option value="3">{TEXTOS.form.huesped(3)}</option>
-                  <option value="4">{TEXTOS.form.huespedesMas}</option>
+                {TEXTOS.form.contacto}
+                <input
+                  placeholder={TEXTOS.form.contactoPlaceholder}
+                  autoComplete="email"
+                  {...register("contacto")}
+                  aria-invalid={errors.contacto ? true : undefined}
+                  aria-describedby={errors.contacto ? "consulta-contacto-error" : undefined}
+                />
+                {errors.contacto && <em className="field-error" id="consulta-contacto-error">{errors.contacto.message}</em>}
+              </label>
+              <div className="form-row">
+                <label>
+                  {TEXTOS.form.llegada}
+                  <input
+                    type="date"
+                    min={hoyLocal()}
+                    {...register("fechaLlegada")}
+                    aria-invalid={errors.fechaLlegada ? true : undefined}
+                    aria-describedby={errors.fechaLlegada ? "consulta-fecha-error" : undefined}
+                  />
+                  {errors.fechaLlegada && <em className="field-error" id="consulta-fecha-error">{errors.fechaLlegada.message}</em>}
+                </label>
+                <label>
+                  {TEXTOS.form.huespedes}
+                  <select {...register("huespedes")}>
+                    <option value="1">{TEXTOS.form.huesped(1)}</option>
+                    <option value="2">{TEXTOS.form.huesped(2)}</option>
+                    <option value="3">{TEXTOS.form.huesped(3)}</option>
+                    <option value="4">{TEXTOS.form.huespedesMas}</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                {TEXTOS.form.destino}
+                <select {...register("destino")}>
+                  {proyectos.map(p => (
+                    <option key={p.id} value={`p-${p.id}`}>
+                      {p.nombre}
+                    </option>
+                  ))}
+                  <option value={SIN_DESTINO}>{TEXTOS.form.destinoIndeciso}</option>
                 </select>
               </label>
+              <button className="button button--solid" type="submit" disabled={crear.isPending}>
+                {crear.isPending ? TEXTOS.enviando : seccion.botonTexto} <Send size={16} />
+              </button>
+              <small>{seccion.aviso}</small>
             </div>
-            <label>
-              {TEXTOS.form.destino}
-              <select {...register("destino")}>
-                {proyectos.map(p => (
-                  <option key={p.id} value={`p-${p.id}`}>
-                    {p.nombre}
-                  </option>
-                ))}
-                <option value={SIN_DESTINO}>{TEXTOS.form.destinoIndeciso}</option>
-              </select>
-            </label>
-            <button className="button button--solid" type="submit" disabled={crear.isPending}>
-              {crear.isPending ? TEXTOS.enviando : seccion.botonTexto} <Send size={16} />
-            </button>
-            <small>{seccion.aviso}</small>
           </form>
         </div>
       </div>

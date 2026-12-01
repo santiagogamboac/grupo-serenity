@@ -21,6 +21,10 @@ const conAnuncio = (a: AlojamientoAdmin, anuncioId: number | null): AlojamientoI
   estanciaMinima: a.estanciaMinima,
   anuncioId,
   publicado: a.publicado,
+  habitaciones: a.habitaciones,
+  camas: a.camas,
+  banos: a.banos,
+  amenidades: a.amenidades,
 });
 
 /**
