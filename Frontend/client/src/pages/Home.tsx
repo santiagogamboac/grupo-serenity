@@ -51,7 +51,7 @@ export default function Home() {
   const fondo = c.hero.imagenPrincipal?.url;
 
   return (
-    <main className="site-shell site-shell--glass" ref={raiz}>
+    <main className="site-shell site-shell--glass home" ref={raiz}>
       {/* Fondo: la misma foto de portada, desenfocada, asoma alrededor del marco (efecto vidrio). */}
       <div className="site-backdrop" aria-hidden="true">
         {fondo && <img src={fondo} alt="" />}
@@ -62,7 +62,10 @@ export default function Home() {
         <Portada
           hero={c.hero}
           resenas={c.resenas}
+          opiniones={resenas}
           proyectos={proyectos}
+          valores={valores}
+          eslogan={c.footer.eslogan}
           cabecera={
             <Encabezado
               marca={c.marca}
@@ -73,8 +76,8 @@ export default function Home() {
             />
           }
         />
-        <Experiencia intro={c.intro} hero={c.hero} />
-        <Valores seccion={c.valores} valores={valores} />
+        <Experiencia intro={c.intro} hero={c.hero} proyectos={proyectos} valores={valores} />
+        <Valores seccion={c.valores} valores={valores} proyectos={proyectos} />
         <Destinos
           seccion={c.destinos}
           proyectos={proyectos}

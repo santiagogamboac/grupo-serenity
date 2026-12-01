@@ -30,3 +30,6 @@ backups/
 
 # Ajustes de despliegue propios de cada PC (usuario SSH, llave)
 scripts/deploy.ambientes.local.psd1
+
+# Llaves de Wompi: nunca al repo
+WOMPI.MD

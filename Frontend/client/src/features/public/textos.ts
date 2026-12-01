@@ -9,6 +9,8 @@ export const TEXTOS = {
   navegacionPrincipal: "Navegación principal",
   inicioAria: (marca: string) => `${marca}, inicio`,
   destinosAria: "Destinos",
+  destinoAnterior: "Destino anterior",
+  destinoSiguiente: "Destino siguiente",
   irAReservas: "Ir a reservas",
   verFoto: "Ver foto",
   whatsapp: "WhatsApp",
