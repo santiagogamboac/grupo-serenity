@@ -86,3 +86,36 @@ Por cada alojamiento del sitio que también se publica en Airbnb:
 
 ## Bitácora
 - 2026-10-26: documento creado. Bloqueado por §0 (despliegue de Sebastián, dominio definitivo, alojamientos reales).
+- 2026-11-30: §1 se hace en un **ambiente de pruebas** nuevo, no en producción:
+  `https://serenity-pruebas.51.161.114.45.sslip.io` (VPS 51.161.114.45, `~/grupo-serenity-pruebas/`, proyecto compose
+  `serenity-pruebas`, base y MinIO propios, rama `develop`; redeploy con `~/redeploy-serenity-pruebas.sh`, que explica
+  cómo subir el tarball). Certificado Let's Encrypt emitido con el certbot de la VPS (lo renueva `renew-certs.sh`) y
+  bloques en el nginx compartido (`urbanos-rurales`, `deploy/standalone/nginx.conf`).
+  - §1.1 y §1.2 hechos: llaves de sandbox en el `.env` de pruebas (y en el `.env` local de desarrollo).
+  - §1.4 hecho: `GET /api/public/home` → `pagoEnLinea: true`. Un evento firmado con el secreto de sandbox responde 200
+    y uno con firma falsa 401.
+  - §1.3 pendiente: registrar en Wompi (modo Sandbox) la URL
+    `https://serenity-pruebas.51.161.114.45.sslip.io/api/public/pagos/wompi/eventos`.
+  - §1.3 bloqueado por Wompi: el panel (Sandbox) rechaza esa URL con 422 `events_url: "is not allowed"` (no admite el
+    host sslip con la IP en el nombre). Hace falta un subdominio real, p. ej. `pruebas.gruposerenity.com` (registro A →
+    51.161.114.45), emitir su certificado y agregarlo al `server_name` del bloque de pruebas.
+  - §1.5 hecho en el stack **local** (llaves de sandbox): reserva `SER-WX9ZX7` ($450.000, tarjeta de prueba aprobada)
+    → "Reserva confirmada", panel en `confirmada` con la transacción y noches 10–12 dic 2026 ocupadas. Falta repetirlo en
+    el ambiente de pruebas, la tarjeta declinada (§1.6) y el reembolso (§1.7).
+  - §1.6 hecho en local: reserva `SER-KH2TJ9` con la tarjeta de prueba declinada → "El pago no se completó", sin cobro,
+    fechas apartadas y "Intentar el pago de nuevo" abre un checkout nuevo (referencia `-2`).
+  - §1.7 visto: Wompi → Transacciones → detalle → *Operaciones avanzadas → Anular transacción* (sin costo, recomendada
+    hasta 2 h después de aprobada; si no es efectiva, el reembolso se pide a Soporte). No se ejecutó.
+  - Smoke contra pruebas: `scripts/smoke.mjs` **no sirve tal cual contra un servidor remoto** — ejecuta SQL en el
+    contenedor local `serenity_postgres` y espera Mailpit local; apuntado a la VPS da falsos fallos y deja datos de prueba
+    que hay que borrar a mano (ya se limpiaron). Los casos solo-API (reservas y eventos firmados de Wompi) sí pasaron.
+  - §1.3 resuelto con el dominio de producción (decisión del dueño: el sitio aún no está operativo): el stack de
+    `www.gruposerenity.com` (`~/grupo-serenity-staging`) quedó con las llaves de **sandbox** (`.env` respaldado en
+    `.env.bak-20261130-wompi-sandbox`) y en Wompi (Sandbox) se registró
+    `https://www.gruposerenity.com/api/public/pagos/wompi/eventos`. Verificado: un pago de prueba generó un evento real
+    de Wompi que llegó con firma válida (200; referencia local desconocida → se ignora). La URL de eventos de
+    **producción** de Wompi sigue apuntando al WordPress: cambiarla junto con las llaves `prod` (§2).
+  - Ojo local: el checkout de Wompi responde 403 si `redirect-url` es `localhost`/`127.0.0.1`; en local hay que abrir el
+    checkout sin ese parámetro y volver a mano a `/reserva/<código>?t=…&id=<transacción>`. Con dominio público no pasa.
+  - Ojo: `deploy-pruebas.bat` / `docker-compose.pruebas.yml` describen otro montaje (`~/serenity-pruebas`, red `edge`)
+    que **no** es el que quedó en la VPS.
