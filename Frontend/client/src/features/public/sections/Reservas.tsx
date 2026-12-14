@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowUpRight, Check, MessageCircle, Send } from "lucide-react";
+import { ArrowUpRight, Check, Send } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
 import { mensajeDeError } from "@/lib/api";
 import { enlaceWhatsapp } from "@/lib/whatsapp";
@@ -105,7 +105,6 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
 
   return (
     <section className="booking-section section-pad" id="reservas">
-      <div className="glow-orb glow-orb--warm" aria-hidden="true" />
       <div className="page-width booking-panel" data-aparecer>
         <div className="booking-copy">
           <div className="eyebrow">{seccion.etiqueta}</div>
@@ -115,15 +114,12 @@ export function Reservas({ seccion, proyectos, reservaDirecta, pedido }: Props) 
           <p>{seccion.texto}</p>
           {seccion.whatsappUrl && (
             <a className="whatsapp-link" href={enlaceWhatsapp(seccion.whatsappUrl, TEXTOS.whatsappMensajeGenerico)} target="_blank" rel="noopener noreferrer">
-              <span className="whatsapp-icon" aria-hidden="true">
-                <MessageCircle size={16} />
-              </span>
               {seccion.whatsappTexto} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           )}
           {seccion.nota && (
             <div className="booking-note">
-              <Check size={16} /> {seccion.nota}
+              {seccion.nota}
             </div>
           )}
         </div>

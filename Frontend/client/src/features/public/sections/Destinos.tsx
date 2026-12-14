@@ -1,10 +1,11 @@
-import { useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
-import { iconoDe } from "@/lib/icons";
 import { pad2 } from "@/lib/rich";
 import type { AlojamientoPublico, DestinosContenido, ProyectoPublico } from "@/lib/types";
 import { TarjetasAlojamientos } from "../alojamiento/TarjetasAlojamientos";
+import { EASE, Revelar } from "../motion";
 import { TEXTOS } from "../textos";
 
 interface Props {
@@ -13,146 +14,142 @@ interface Props {
   /** Proyectos con alojamientos que se reservan en el sitio: su botón lleva a #reservas con el destino elegido. */
   reservables: Set<number>;
   onReservar: (proyectoId: number) => void;
-  /** Alojamientos reservables: los del destino activo se listan con enlace a su detalle. */
+  /** Alojamientos reservables: los de cada destino visible se listan con enlace a su detalle. */
   alojamientos?: AlojamientoPublico[];
 }
 
+const TODOS = "";
+
+/** "Elige tu escenario": filtros por tipo de destino (la etiqueta del proyecto) y una tarjeta editorial por destino. */
 export function Destinos({ seccion, proyectos, reservables, onReservar, alojamientos = [] }: Props) {
-  const [seleccion, setSeleccion] = useState(0);
+  const [filtro, setFiltro] = useState(TODOS);
 
   if (proyectos.length === 0) return null;
 
-  // Si el admin despublica proyectos mientras la página está abierta, el índice se ajusta.
-  const total = proyectos.length;
-  const indice = Math.min(seleccion, total - 1);
-  const activo = proyectos[indice];
-  const mover = (paso: number) => setSeleccion((indice + paso + total) % total);
+  const tipos = Array.from(new Set(proyectos.map(p => p.etiqueta.trim()).filter(Boolean)));
+  // Si el admin cambia las etiquetas con la página abierta, un filtro que ya no existe vuelve a "Todos".
+  const activo = tipos.includes(filtro) ? filtro : TODOS;
+  const visibles = proyectos.filter(p => activo === TODOS || p.etiqueta.trim() === activo);
+  const opciones = [TODOS, ...tipos];
 
   return (
-    <section className="scene-section section-pad" id="destinos">
+    <section className="escenas section-pad" id="destinos">
       <div className="page-width">
-        <div className="scene-head" data-aparecer>
+        <Revelar className="escenas__cabeza">
           <div>
             <div className="eyebrow">{seccion.etiqueta}</div>
             <h2>
               <RichTitle text={seccion.titulo} />
             </h2>
           </div>
-          <div className="scene-side">
-            {seccion.texto && (
-              <p>
-                <RichTitle text={seccion.texto} />
-              </p>
-            )}
-            {total > 1 && (
-              <div
-                className="scene-seg"
-                role="tablist"
-                aria-label={TEXTOS.destinosAria}
-                style={{ "--n": total, "--i": indice } as CSSProperties}
-              >
-                <span className="scene-seg__marca" aria-hidden="true" />
-                {proyectos.map((p, i) => {
-                  const Icono = iconoDe(p.icono);
-                  const miniatura = p.imagenes[0];
+          {seccion.texto && (
+            <p>
+              <RichTitle text={seccion.texto} />
+            </p>
+          )}
+        </Revelar>
+
+        <Revelar className="escenas__barra" retraso={0.08}>
+          {tipos.length > 1 ? (
+            <LayoutGroup id="destinos-filtro">
+              <div className="escenas__filtros" role="group" aria-label={TEXTOS.destinosFiltros}>
+                {opciones.map(tipo => {
+                  const sel = tipo === activo;
                   return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      id={`destino-tab-${p.id}`}
-                      className={i === indice ? "is-active" : ""}
-                      onClick={() => setSeleccion(i)}
-                      role="tab"
-                      aria-selected={i === indice}
-                      aria-controls={`destino-panel-${p.id}`}
-                    >
-                      <span className="scene-seg__foto" aria-hidden="true">
-                        {miniatura ? <img src={miniatura.url} alt="" loading="lazy" decoding="async" /> : <Icono size={20} />}
-                      </span>
-                      <span className="scene-seg__texto">
-                        <strong>{p.etiqueta}</strong>
-                        <span>{p.nombre}</span>
-                      </span>
+                    <button key={tipo || "todos"} type="button" aria-pressed={sel} className={sel ? "is-activo" : undefined} onClick={() => setFiltro(tipo)}>
+                      {tipo || TEXTOS.filtroTodos}
+                      {sel && <motion.span className="escenas__marca" layoutId="destinos-marca" transition={{ duration: 0.5, ease: EASE }} />}
                     </button>
                   );
                 })}
               </div>
-            )}
-          </div>
-        </div>
+            </LayoutGroup>
+          ) : (
+            <span />
+          )}
+          <span className="escenas__conteo" aria-live="polite">
+            {TEXTOS.conteoDestinos(visibles.length)}
+          </span>
+        </Revelar>
 
-        <div data-aparecer>
-          <div className={`scene-card scene-card--${indice % 2 ? "b" : "a"}`}>
-            {proyectos.map((p, i) => {
-              const visible = i === indice;
+        <motion.div className="escenas__grid" layout data-count={visibles.length}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visibles.map(p => {
+              const indice = proyectos.indexOf(p);
               const foto = p.imagenes[0];
               const reservable = reservables.has(p.id);
               const enlace = reservable ? "#reservas" : p.urlReserva;
+              const alElegir = reservable ? () => onReservar(p.id) : undefined;
               return (
-                <div
+                <motion.article
                   key={p.id}
-                  id={`destino-panel-${p.id}`}
-                  className={`scene-panel scene-panel--${i % 2 ? "b" : "a"} ${visible ? "is-active" : ""}`}
-                  role={total > 1 ? "tabpanel" : undefined}
-                  aria-labelledby={total > 1 ? `destino-tab-${p.id}` : undefined}
-                  aria-hidden={!visible}
+                  layout
+                  className="escena"
+                  initial={{ opacity: 0, y: 28 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.3, ease: EASE } }}
+                  transition={{ duration: 0.7, ease: EASE, delay: Math.min(indice, 3) * 0.06 }}
                 >
-                  <div className="scene-copy">
-                    <div className="scene-label">{p.ubicacionEtiqueta}</div>
-                    <h3>{p.titulo}</h3>
-                    <span className="scene-linea" aria-hidden="true" />
-                    <p>{p.descripcion}</p>
+                  {enlace ? (
+                    <a className="escena__foto" href={enlace} onClick={alElegir} tabIndex={-1} aria-hidden="true">
+                      <FotoEscena foto={foto} tipo={p.etiqueta} />
+                    </a>
+                  ) : (
+                    <div className="escena__foto">
+                      <FotoEscena foto={foto} tipo={p.etiqueta} />
+                    </div>
+                  )}
+                  <div className="escena__cuerpo">
+                    <div className="escena__titulo">
+                      <div>
+                        {p.ubicacionEtiqueta && <span className="escena__region">{p.ubicacionEtiqueta}</span>}
+                        <h3>{p.nombre}</h3>
+                      </div>
+                      <span className="escena__indice" aria-hidden="true">
+                        {pad2(indice + 1)}
+                      </span>
+                    </div>
+                    {p.titulo && <p className="escena__lema">{p.titulo}</p>}
+                    {p.descripcion && <p className="escena__texto">{p.descripcion}</p>}
                     {(p.metaLugar || p.metaEstancia) && (
-                      <ul className="scene-meta">
-                        {p.metaLugar && (
-                          <li>
-                            <MapPin size={20} strokeWidth={1.8} aria-hidden="true" /> {p.metaLugar}
-                          </li>
-                        )}
-                        {p.metaEstancia && (
-                          <li>
-                            <CalendarDays size={20} strokeWidth={1.8} aria-hidden="true" /> {p.metaEstancia}
-                          </li>
-                        )}
-                      </ul>
+                      <p className="escena__meta">{[p.metaLugar, p.metaEstancia].filter(Boolean).join(" · ")}</p>
                     )}
-                    {enlace && (
-                      <a className="pill-cta pill-cta--grande" href={enlace} onClick={reservable ? () => onReservar(p.id) : undefined}>
-                        <span>{p.ctaTexto}</span>
-                        <i aria-hidden="true">
-                          <ArrowRight size={18} />
-                        </i>
+                    {enlace && p.ctaTexto && (
+                      <a className="escena__enlace" href={enlace} onClick={alElegir}>
+                        {p.ctaTexto} <ArrowRight size={16} aria-hidden="true" />
                       </a>
                     )}
                   </div>
-                  <div className="scene-visual">
-                    {foto && <img src={foto.url} alt={foto.textoAlt} loading="lazy" decoding="async" />}
-                    <div className="scene-controles">
-                      <span className="photo-chip">
-                        {seccion.chipMarca}
-                        <strong>
-                          {pad2(i + 1)} / {pad2(total)}
-                        </strong>
-                      </span>
-                      {total > 1 && (
-                        <>
-                          <button type="button" className="foto-nav" onClick={() => mover(-1)} aria-label={TEXTOS.destinoAnterior}>
-                            <ArrowLeft size={18} />
-                          </button>
-                          <button type="button" className="foto-nav" onClick={() => mover(1)} aria-label={TEXTOS.destinoSiguiente}>
-                            <ArrowRight size={18} />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                </motion.article>
               );
             })}
-          </div>
-          <TarjetasAlojamientos alojamientos={alojamientos} proyectoId={activo.id} titulo={TEXTOS.alojamiento.enEsteDestino} />
-        </div>
+          </AnimatePresence>
+        </motion.div>
+
+        <AnimatePresence initial={false}>
+          {visibles.map(p => (
+            <motion.div
+              key={p.id}
+              layout
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.5, ease: EASE }}
+            >
+              <TarjetasAlojamientos alojamientos={alojamientos} proyectoId={p.id} titulo={TEXTOS.alojamiento.enDestino(p.nombre)} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+function FotoEscena({ foto, tipo }: { foto?: ProyectoPublico["imagenes"][number]; tipo: string }) {
+  return (
+    <>
+      {foto && <img src={foto.url} alt={foto.textoAlt} loading="lazy" decoding="async" />}
+      {tipo && <span className="escena__tipo">{tipo}</span>}
+    </>
   );
 }

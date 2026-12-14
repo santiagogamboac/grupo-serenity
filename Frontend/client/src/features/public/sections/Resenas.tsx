@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
 import type { ResenaPublica, ResenasContenido } from "@/lib/types";
+import { EASE, Revelar } from "../motion";
 import { TEXTOS } from "../textos";
 
 function Estrellas({ cantidad, size }: { cantidad: number; size: number }) {
@@ -23,7 +25,7 @@ export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resen
   return (
     <section className="reviews-section section-pad" id="resenas">
       <div className="page-width reviews-layout">
-        <div className="reviews-intro" data-aparecer>
+        <Revelar className="reviews-intro">
           <div className="eyebrow">{seccion.etiqueta}</div>
           <h2>
             <RichTitle text={seccion.titulo} />
@@ -45,41 +47,57 @@ export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resen
               </i>
             </a>
           )}
-        </div>
+        </Revelar>
 
         {total > 0 && (
-          <div
+          <Revelar
             className="review-carousel glass-card"
+            retraso={0.1}
             role="region"
             aria-roledescription="carousel"
             aria-label={TEXTOS.resenasAria}
-            data-aparecer>
-            <span className="review-quote" aria-hidden="true">
-              “
-            </span>
+          >
             <div className="review-stage" aria-live="polite">
-              {resenas.map((r, i) => (
-                <article
-                  key={r.id}
-                  className={`review-slide ${i === indice ? "is-activa" : ""}`}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={TEXTOS.resenaN(i + 1, total)}
-                  aria-hidden={i !== indice}
-                >
+              {/* Copias invisibles: el escenario toma la altura de la reseña más larga y no salta al cambiar. */}
+              {resenas.map(r => (
+                <div key={r.id} className="review-slide review-slide--medida" aria-hidden="true">
                   <p>{r.texto}</p>
                   <div className="review-author">
-                    <div className={`avatar avatar--${(i % 3) + 1}`} aria-hidden="true">
-                      {r.autor.charAt(0)}
-                    </div>
+                    <div className="avatar" />
                     <div>
                       <strong>{r.autor}</strong>
                       <span>{r.contexto}</span>
                     </div>
-                    <Estrellas cantidad={r.calificacion} size={14} />
                   </div>
-                </article>
+                </div>
               ))}
+              <AnimatePresence mode="wait" initial={false}>
+                {resenas[indice] && (
+                  <motion.article
+                    key={resenas[indice].id}
+                    className="review-slide"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={TEXTOS.resenaN(indice + 1, total)}
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -24 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                  >
+                    <p>{resenas[indice].texto}</p>
+                    <div className="review-author">
+                      <div className={`avatar avatar--${(indice % 3) + 1}`} aria-hidden="true">
+                        {resenas[indice].autor.charAt(0)}
+                      </div>
+                      <div>
+                        <strong>{resenas[indice].autor}</strong>
+                        <span>{resenas[indice].contexto}</span>
+                      </div>
+                      <Estrellas cantidad={resenas[indice].calificacion} size={14} />
+                    </div>
+                  </motion.article>
+                )}
+              </AnimatePresence>
             </div>
             {total > 1 && (
               <div className="review-controls">
@@ -88,7 +106,7 @@ export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resen
                 </button>
                 <div className="review-dots" aria-hidden="true">
                   {resenas.map((r, i) => (
-                    <span key={r.id} className={i === indice ? "is-activa" : ""} />
+                    <span key={r.id} className={i === indice ? "is-activa" : undefined}>{i === indice && <motion.i layoutId="resena-punto" transition={{ duration: 0.45, ease: EASE }} />}</span>
                   ))}
                 </div>
                 <button type="button" className="icon-glass" onClick={() => mover(1)} aria-label={TEXTOS.resenaSiguiente}>
@@ -96,7 +114,7 @@ export function Resenas({ seccion, resenas }: { seccion: ResenasContenido; resen
                 </button>
               </div>
             )}
-          </div>
+          </Revelar>
         )}
       </div>
     </section>
