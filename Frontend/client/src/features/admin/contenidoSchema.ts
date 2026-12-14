@@ -34,7 +34,7 @@ export const SECCIONES: SeccionSpec[] = [
       { nombre: "nombre", etiqueta: "Nombre de la marca", tipo: "texto" },
       { nombre: "tituloSitio", etiqueta: "Título de la pestaña del navegador", tipo: "texto" },
       { nombre: "leyenda", etiqueta: "Leyenda junto al logo", tipo: "titular", ayuda: AYUDA_TITULAR },
-      { nombre: "logo", idCampo: "logoMediaId", etiqueta: "Logo", tipo: "imagen", ayuda: "PNG con fondo transparente; se muestra en blanco sobre la portada." },
+      { nombre: "logo", idCampo: "logoMediaId", etiqueta: "Logo", tipo: "imagen", ayuda: "PNG con fondo transparente; se muestra en sus colores sobre la portada clara." },
       { nombre: "logoAlt", etiqueta: "Texto alternativo del logo", tipo: "texto" },
       { nombre: "pajaro", idCampo: "pajaroMediaId", etiqueta: "Colibrí que acompaña el scroll", tipo: "imagen" },
     ],
@@ -109,14 +109,13 @@ export const SECCIONES: SeccionSpec[] = [
   {
     clave: "destinos",
     titulo: "Destinos",
-    descripcion: "Encabezado y textos fijos de la sección de destinos. Cada destino se administra en “Proyectos”.",
+    descripcion: "Encabezado de “Elige tu escenario” y de la galería que la sigue. Cada tarjeta se administra en “Escenarios”.",
     campos: [
-      { nombre: "etiqueta", etiqueta: "Etiqueta", tipo: "texto" },
+      { nombre: "etiqueta", etiqueta: "Etiqueta", tipo: "texto", ayuda: "Texto pequeño sobre el titular. Ej.: Elige tu escenario" },
       { nombre: "titulo", etiqueta: "Titular", tipo: "titular", ayuda: AYUDA_TITULAR },
       { nombre: "texto", etiqueta: "Texto lateral", tipo: "titular", ayuda: AYUDA_TITULAR },
-      { nombre: "chipMarca", etiqueta: "Sello sobre la foto", tipo: "texto" },
-      { nombre: "franjaEtiqueta", etiqueta: "Franja inferior — etiqueta", tipo: "texto" },
-      { nombre: "franjaTitulo", etiqueta: "Franja inferior — título", tipo: "texto" },
+      { nombre: "franjaEtiqueta", etiqueta: "Galería — etiqueta", tipo: "texto" },
+      { nombre: "franjaTitulo", etiqueta: "Galería — título", tipo: "texto" },
     ],
   },
   {

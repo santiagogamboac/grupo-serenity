@@ -24,7 +24,7 @@ const ENLACES = [
   { href: "/admin", etiqueta: "Resumen", Icono: LayoutDashboard, exacto: true },
   { href: "/admin/reservas", etiqueta: "Reservas", Icono: BedDouble },
   { href: "/admin/solicitudes", etiqueta: "Solicitudes", Icono: Inbox },
-  { href: "/admin/proyectos", etiqueta: "Proyectos", Icono: MapPinned },
+  { href: "/admin/proyectos", etiqueta: "Escenarios", Icono: MapPinned },
   { href: "/admin/contenido", etiqueta: "Contenido del sitio", Icono: FileText },
   { href: "/admin/valores", etiqueta: "Valores", Icono: Heart },
   { href: "/admin/resenas", etiqueta: "Reseñas", Icono: MessageSquareQuote },

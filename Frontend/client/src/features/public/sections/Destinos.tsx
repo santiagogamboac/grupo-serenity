@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { RichTitle } from "@/components/RichTitle";
-import { pad2 } from "@/lib/rich";
 import type { AlojamientoPublico, DestinosContenido, ProyectoPublico } from "@/lib/types";
 import { TarjetasAlojamientos } from "../alojamiento/TarjetasAlojamientos";
 import { EASE, Revelar } from "../motion";
 import { TEXTOS } from "../textos";
+import { TarjetaEscena } from "./TarjetaEscena";
 
 interface Props {
   seccion: DestinosContenido;
@@ -76,10 +75,8 @@ export function Destinos({ seccion, proyectos, reservables, onReservar, alojamie
           <AnimatePresence mode="popLayout" initial={false}>
             {visibles.map(p => {
               const indice = proyectos.indexOf(p);
-              const foto = p.imagenes[0];
               const reservable = reservables.has(p.id);
               const enlace = reservable ? "#reservas" : p.urlReserva;
-              const alElegir = reservable ? () => onReservar(p.id) : undefined;
               return (
                 <motion.article
                   key={p.id}
@@ -90,36 +87,12 @@ export function Destinos({ seccion, proyectos, reservables, onReservar, alojamie
                   exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.3, ease: EASE } }}
                   transition={{ duration: 0.7, ease: EASE, delay: Math.min(indice, 3) * 0.06 }}
                 >
-                  {enlace ? (
-                    <a className="escena__foto" href={enlace} onClick={alElegir} tabIndex={-1} aria-hidden="true">
-                      <FotoEscena foto={foto} tipo={p.etiqueta} />
-                    </a>
-                  ) : (
-                    <div className="escena__foto">
-                      <FotoEscena foto={foto} tipo={p.etiqueta} />
-                    </div>
-                  )}
-                  <div className="escena__cuerpo">
-                    <div className="escena__titulo">
-                      <div>
-                        {p.ubicacionEtiqueta && <span className="escena__region">{p.ubicacionEtiqueta}</span>}
-                        <h3>{p.nombre}</h3>
-                      </div>
-                      <span className="escena__indice" aria-hidden="true">
-                        {pad2(indice + 1)}
-                      </span>
-                    </div>
-                    {p.titulo && <p className="escena__lema">{p.titulo}</p>}
-                    {p.descripcion && <p className="escena__texto">{p.descripcion}</p>}
-                    {(p.metaLugar || p.metaEstancia) && (
-                      <p className="escena__meta">{[p.metaLugar, p.metaEstancia].filter(Boolean).join(" · ")}</p>
-                    )}
-                    {enlace && p.ctaTexto && (
-                      <a className="escena__enlace" href={enlace} onClick={alElegir}>
-                        {p.ctaTexto} <ArrowRight size={16} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
+                  <TarjetaEscena
+                    datos={{ ...p, foto: p.imagenes[0] }}
+                    indice={indice}
+                    enlace={enlace}
+                    onElegir={reservable ? () => onReservar(p.id) : undefined}
+                  />
                 </motion.article>
               );
             })}
@@ -142,14 +115,5 @@ export function Destinos({ seccion, proyectos, reservables, onReservar, alojamie
         </AnimatePresence>
       </div>
     </section>
-  );
-}
-
-function FotoEscena({ foto, tipo }: { foto?: ProyectoPublico["imagenes"][number]; tipo: string }) {
-  return (
-    <>
-      {foto && <img src={foto.url} alt={foto.textoAlt} loading="lazy" decoding="async" />}
-      {tipo && <span className="escena__tipo">{tipo}</span>}
-    </>
   );
 }

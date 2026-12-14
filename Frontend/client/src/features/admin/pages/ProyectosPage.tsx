@@ -29,12 +29,12 @@ export function ProyectosPage() {
   return (
     <>
       <EncabezadoPagina
-        titulo="Proyectos"
-        descripcion="Cada proyecto es un destino de la sección “Elige tu escenario”. El orden de esta lista es el de las pestañas del sitio."
+        titulo="Escenarios"
+        descripcion="Cada escenario es una tarjeta de “Elige tu escenario” en el sitio. El orden de esta lista es el de las tarjetas, y el tipo de cada uno arma los filtros. El encabezado de la sección se edita en Contenido → Destinos."
         acciones={
           <Button asChild>
             <Link href="/admin/proyectos/nuevo">
-              <Plus /> Nuevo proyecto
+              <Plus /> Nuevo escenario
             </Link>
           </Button>
         }
@@ -43,7 +43,7 @@ export function ProyectosPage() {
       {isPending && <Skeleton className="h-32" />}
       {proyectos?.length === 0 && (
         <p className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Aún no hay proyectos. Crea el primero para que aparezca en el sitio.
+          Aún no hay escenarios. Crea el primero para que aparezca en el sitio.
         </p>
       )}
 

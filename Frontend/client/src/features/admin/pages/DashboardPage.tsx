@@ -14,7 +14,7 @@ export function DashboardPage() {
         { href: "/admin/reservas", titulo: "Reservas en revisión", valor: data.reservasEnRevision, detalle: "pagos que requieren tu decisión", Icono: AlertTriangle, destacada: data.reservasEnRevision > 0 },
         { href: "/admin/reservas", titulo: "Próximas llegadas", valor: data.reservasProximas, detalle: "reservas confirmadas por venir", Icono: CalendarCheck },
         { href: "/admin/solicitudes", titulo: "Solicitudes nuevas", valor: data.solicitudesNuevas, detalle: `${data.solicitudesTotal} en total`, Icono: Inbox, destacada: data.solicitudesNuevas > 0 },
-        { href: "/admin/proyectos", titulo: "Proyectos publicados", valor: data.proyectosPublicados, detalle: `${data.proyectosTotal} en total`, Icono: MapPinned },
+        { href: "/admin/proyectos", titulo: "Escenarios publicados", valor: data.proyectosPublicados, detalle: `${data.proyectosTotal} en total`, Icono: MapPinned },
         { href: "/admin/resenas", titulo: "Reseñas publicadas", valor: data.resenasPublicadas, detalle: "visibles en el sitio", Icono: MessageSquareQuote },
         { href: "/admin/valores", titulo: "Valores activos", valor: data.valoresActivos, detalle: "“Lo que nos mueve”", Icono: Heart },
       ]
